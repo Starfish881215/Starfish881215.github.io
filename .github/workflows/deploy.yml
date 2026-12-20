@@ -1,0 +1,52 @@
+# 每次 posts/ 或網站檔案有新的 commit（包含從 HackMD 推送過來的文章），
+# 就自動把 Markdown 文章轉成 posts.js，再更新 GitHub Pages 上的網站
+name: 更新網站
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 沒寫日期的文章，用第一次 commit 的日期
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 把文章轉成 posts.js
+        run: |
+          npm ci
+          npm run build
+
+      - name: 整理要上線的檔案
+        run: |
+          mkdir _site
+          cp -r index.html posts.js face images files posts _site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

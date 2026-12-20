@@ -1,0 +1,7 @@
+{
+  "name": "josh-tung-website",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node tools/build-posts.mjs" },
+  "dependencies": { "js-yaml": "^4.1.0", "marked": "^15.0.0" }
+}
